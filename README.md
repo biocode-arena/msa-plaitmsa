@@ -22,13 +22,12 @@ Rank 2 of 26 in the msa Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How PlaitMSA works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot.*
 
-The default C++17 implementation computes all-pairs residue-match posteriors with a double-affine pair-HMM and BLOSUM62-derived emission odds.
-It stores sparse posterior matrices, adjusts weak probabilities for small divergent families, and builds a UPGMA guide tree from posterior-weighted distances.
-Tree-derived sequence weights enter two rounds of consistency transformation and progressive profile alignment, with gap penalties scaled to the posterior magnitudes.
-Larger inputs reduce or disable consistency rounds and raise the sparsity cutoff; a separate entry-count guard prunes oversized matrices.
-Iterative refinement is implemented but disabled by default.
-The wrapper selects an AVX2+FMA binary when the host supports both instructions, otherwise the portable CPU build.
-Output is aligned FASTA in input order.
+- Compute sparse all-pairs posteriors with a double-affine pair-HMM and BLOSUM62-derived emission odds
+- Build a UPGMA guide tree from posterior-weighted distances
+- Apply two consistency rounds, reduced or disabled for larger inputs, using tree-derived sequence weights
+- Align profiles progressively with tree-derived sequence weights and gap penalties scaled to posterior magnitudes
+- Keep iterative refinement disabled by default
+- Use the AVX2+FMA binary only when both instructions are supported, otherwise the portable CPU build
 
 ## Design compared with established tools
 

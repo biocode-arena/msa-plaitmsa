@@ -44,8 +44,8 @@
 <rect x="16" y="359" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
 <text x="28" y="378.96" font-size="11" fill="#56657a" font-weight="600">If N&gt;1</text>
 <text x="28" y="401.04" font-size="14" fill="#202c3a" font-weight="600">Measure pair distances</text>
-<text x="28" y="421.32" font-size="12" fill="#56657a">Use 1−sum(P²)/sum(P); retain P≥0.005, or ≥0.02 for N&gt;250 and</text>
-<text x="28" y="436.32" font-size="12" fill="#56657a">≥0.05 for N&gt;600.</text>
+<text x="28" y="421.32" font-size="12" fill="#56657a">P=match probability; use 1−sum(P²)/sum(P); retain P≥0.005, or</text>
+<text x="28" y="436.32" font-size="12" fill="#56657a">≥0.02 for N&gt;250 and ≥0.05 for N&gt;600.</text>
 </g>
 <g data-stage="flatten">
 <rect x="16" y="472" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>

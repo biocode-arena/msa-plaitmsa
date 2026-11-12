@@ -155,7 +155,7 @@
     {
       "id": "distance",
       "title": "Measure pair distances",
-      "detail": "Use 1−sum(P²)/sum(P); retain P≥0.005, or ≥0.02 for N>250 and ≥0.05 for N>600.",
+      "detail": "P=match probability; use 1−sum(P²)/sum(P); retain P≥0.005, or ≥0.02 for N>250 and ≥0.05 for N>600.",
       "methods": [],
       "condition": "If N>1",
       "drops": null,
