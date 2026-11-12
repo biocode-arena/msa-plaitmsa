@@ -1,0 +1,26 @@
+{
+  "flow_has_accent_key": false,
+  "flow_stage_count": 12,
+  "flow_stage_titles": [
+    "Prepare protein sequences",
+    "Infer residue matches",
+    "Measure pair distances",
+    "Flatten sparse support",
+    "Prune oversized matrices",
+    "Build a guide tree",
+    "Weight sequences",
+    "Mix support through sequences",
+    "Scale profile gap costs",
+    "Score columns and gap openings",
+    "Align profile columns",
+    "Assemble merged profiles"
+  ],
+  "tool": "PlaitMSA",
+  "category": "msa",
+  "ontology_task": "msa",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 31,
+  "tool_method_count": 10,
+  "ontology_outside_count": 0,
+  "ontology_alt": "PlaitMSA ranks 2 of 26 in msa (Combined 55.9, SOTA baseline 51.4). It uses 10 ontology methods; 0 are outside the reference library."
+}

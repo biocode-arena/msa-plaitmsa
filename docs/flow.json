@@ -1,0 +1,811 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "PlaitMSA",
+  "category": "msa",
+  "source": {
+    "files": [
+      "build.sh",
+      "run.sh",
+      "src/main.cpp"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-11"
+  },
+  "inputs": [
+    {
+      "id": "proteins",
+      "label": "Proteins",
+      "format": "FASTA",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "alignment",
+      "label": "Alignment",
+      "format": "aligned FASTA"
+    }
+  ],
+  "stages": [
+    {
+      "id": "prepare",
+      "title": "Prepare protein sequences",
+      "detail": "Read N protein sequences and encode residues; write empty or singleton input directly.",
+      "methods": [],
+      "condition": null,
+      "drops": "input gap marks and whitespace",
+      "reads": [
+        "proteins"
+      ],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            112,
+            112
+          ],
+          "snippet": "ifstream in(path);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            126,
+            126
+          ],
+          "snippet": "if (isspace((unsigned char)c) || isGapChar(c)) continue;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            133,
+            133
+          ],
+          "snippet": "for (size_t i = 0; i < s.res.size(); i++) s.code[i] = (uint8_t)encodeChar(s.res[i]);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1065,
+            1080
+          ],
+          "snippet": "vector<Seq> seqs = readFasta(inPath);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1079,
+            1079
+          ],
+          "snippet": "writeAln(outPath, seqs, A);"
+        }
+      ]
+    },
+    {
+      "id": "posterior",
+      "title": "Infer residue matches",
+      "detail": "Use BLOSUM62 odds and five-state forward/backward inference, with two gap classes per direction.",
+      "methods": [
+        "residue_scoring/probabilistic_scores/pairwise_posterior_probability",
+        "gap_model/probabilistic_gaps/hmm_transition_gap_model"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            158,
+            158
+          ],
+          "snippet": "md.W[a][b] = exp(beta * s * 0.5 * M_LN2);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            209,
+            222
+          ],
+          "snippet": "md.tMI[0] = o1;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1088,
+            1091
+          ],
+          "snippet": "PairModel g = makeModel(beta1, envd(\"PLAIT_O1\", 0.0119511066), envd(\"PLAIT_E1\", 0.3965826333),"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1190,
+            1190
+          ],
+          "snippet": "pairPosterior(models[0], seqs[x].code.data(), n, seqs[y].code.data(), m, ws, ws.P.data());"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            315,
+            315
+          ],
+          "snippet": "X1c[j] = o1 * Mp[j] + e1 * X1p[j];"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            437,
+            437
+          ],
+          "snippet": "bX1[j] = c1 * ej + e1 * nX1[j];"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            495,
+            497
+          ],
+          "snippet": "double v = f[j] * bM[j] * fac;"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "title": "Measure pair distances",
+      "detail": "Use 1−sum(P²)/sum(P); retain P≥0.005, or ≥0.02 for N>250 and ≥0.05 for N>600.",
+      "methods": [],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1298,
+            1298
+          ],
+          "snippet": "d = s1 > 1e-9 ? 1.0 - s2 / s1 : 1.0;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1300,
+            1300
+          ],
+          "snippet": "if (d < 0) d = 0;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1302,
+            1302
+          ],
+          "snippet": "nsp[pi] = sparsify(ws.P.data(), n, m, cutoff);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1125,
+            1134
+          ],
+          "snippet": "float cutoff = (float)envd(\"PLAIT_CUTOFF\", 0.005);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1131,
+            1131
+          ],
+          "snippet": "cutoff = max(cutoff, 0.05f);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1134,
+            1134
+          ],
+          "snippet": "cutoff = max(cutoff, 0.02f);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            563,
+            563
+          ],
+          "snippet": "if (p[j] >= cutoff) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1306,
+            1306
+          ],
+          "snippet": "cx.sp[(size_t)y * N + x] = transposeSp(nsp[pi]);"
+        }
+      ]
+    },
+    {
+      "id": "flatten",
+      "title": "Flatten sparse support",
+      "detail": "Raise retained P to power 0.6–1, set by family size and mean pair similarity.",
+      "methods": [],
+      "condition": "If 3≤N<20 and similarity<0.75",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1172,
+            1172
+          ],
+          "snippet": "const double flatMax = envd(\"PLAIT_FLAT\", 0.4);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1355,
+            1367
+          ],
+          "snippet": "for (int y = x + 1; y < N; y++) sm += 1.0 - dist[(size_t)x * N + y];"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1363,
+            1363
+          ],
+          "snippet": "double fn = (20.0 - N) / 8.0;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1364,
+            1364
+          ],
+          "snippet": "double fs = (0.75 - sm) / 0.15;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1367,
+            1367
+          ],
+          "snippet": "gamma = 1.0 - flatMax * fn * fs;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1373,
+            1373
+          ],
+          "snippet": "for (float& v : cx.sp[q].val) v = powf(v, g);"
+        }
+      ]
+    },
+    {
+      "id": "prune",
+      "title": "Prune oversized matrices",
+      "detail": "Double the cutoff and prune, up to six times; raise the product threshold to at least twice the cutoff.",
+      "methods": [],
+      "condition": "If stored entries>250 million",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1380,
+            1380
+          ],
+          "snippet": "const double nzLimit = envd(\"PLAIT_NZLIMIT\", 250e6);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1381,
+            1387
+          ],
+          "snippet": "for (int guard = 0; guard < 6; guard++) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1385,
+            1385
+          ],
+          "snippet": "if ((double)nz <= nzLimit) break;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1386,
+            1388
+          ],
+          "snippet": "const float c = cutoff;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1387,
+            1387
+          ],
+          "snippet": "cx.cprod2 = max(cx.cprod2, 2 * cutoff);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1396,
+            1404
+          ],
+          "snippet": "if (S.val[p] >= c) {"
+        }
+      ]
+    },
+    {
+      "id": "tree",
+      "title": "Build a guide tree",
+      "detail": "UPGMA joins closest clusters; update distances by member-count-weighted means.",
+      "methods": [
+        "guide_tree/agglomerative_clustering/upgma"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1411,
+            1411
+          ],
+          "snippet": "tree = upgma(dist, N);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            624,
+            624
+          ],
+          "snippet": "if (alive[j] && d[(size_t)i * N + j] < best) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            634,
+            634
+          ],
+          "snippet": "t.height[node] = max(best / 2, max(t.height[id[bi]], t.height[id[bj]]));"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            639,
+            639
+          ],
+          "snippet": "double nd = (d[(size_t)bi * N + k] * sz[bi] + d[(size_t)bj * N + k] * sz[bj]) / (sz[bi] + sz[bj]);"
+        }
+      ]
+    },
+    {
+      "id": "weights",
+      "title": "Weight sequences",
+      "detail": "Share branch lengths among descendants; normalize to sum N, or use unit weights if needed.",
+      "methods": [
+        "sequence_weighting/tree_derived_weights/tree_branch_weights"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1412,
+            1412
+          ],
+          "snippet": "if (useWeights) cx.w = treeWeights(tree);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            653,
+            654
+          ],
+          "snippet": "vector<double> w(N, 1.0);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            661,
+            661
+          ],
+          "snippet": "s += len / (double)t.leaves[c].size();"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            668,
+            668
+          ],
+          "snippet": "if (!(sum > 1e-9)) return vector<double>(N, 1.0);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            669,
+            669
+          ],
+          "snippet": "for (double& v : w) v = v * N / sum;"
+        }
+      ]
+    },
+    {
+      "id": "consistency",
+      "title": "Mix support through sequences",
+      "detail": "Combine weighted direct support and products through other sequences; product factors normally ≥0.015.",
+      "methods": [
+        "residue_scoring/consistency_scores/consistency_transformation"
+      ],
+      "condition": "If 3≤N≤600",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1150,
+            1150
+          ],
+          "snippet": "cx.cprod2 = (float)envd(\"PLAIT_CPROD2\", 0.015);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            965,
+            976
+          ],
+          "snippet": "const float wd = (float)(cx.selfW * (cx.w[x] + cx.w[y]));"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            995,
+            995
+          ],
+          "snippet": "for (int q = Brs[k]; q < q1; q++) row[Bcol[q]] += v1 * Bval[q];"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1013,
+            1013
+          ],
+          "snippet": "float v = row[j] * inv;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1015,
+            1015
+          ],
+          "snippet": "out.val.push_back(v > 1.f ? 1.f : v);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1419,
+            1419
+          ],
+          "snippet": "for (int r = 0; r < consReps && N > 2; r++) consistency(cx, cutoff, crel > 0 ? &rel : nullptr);"
+        }
+      ]
+    },
+    {
+      "id": "gap_scale",
+      "title": "Scale profile gap costs",
+      "detail": "Scale opening cost 0.2 by summed row maxima over summed shorter lengths, capped at 1; extension is 0.",
+      "methods": [],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1145,
+            1145
+          ],
+          "snippet": "cx.gapOpen = envd(\"PLAIT_GO\", 0.2);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1146,
+            1146
+          ],
+          "snippet": "cx.gapExt = envd(\"PLAIT_GE\", 0.0);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1449,
+            1449
+          ],
+          "snippet": "for (int p = D.rs[i]; p < D.rs[i + 1]; p++) mx = max(mx, D.val[p]);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1452,
+            1452
+          ],
+          "snippet": "cnt += min(D.n, D.m);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1454,
+            1458
+          ],
+          "snippet": "double sc = cnt > 0 ? tot / cnt : 1.0;"
+        }
+      ]
+    },
+    {
+      "id": "columns",
+      "title": "Score columns and gap openings",
+      "detail": "Sum weighted residue support; scale gap openings by column occupancy and opposite-profile weight.",
+      "methods": [
+        "gap_model/gap_costs/position_specific_gap_penalty"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            720,
+            720
+          ],
+          "snippet": "float wab = (float)(cx.pw[ida] * cx.pw[idb]);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            726,
+            726
+          ],
+          "snippet": "if (val[p] >= pcut) row[pb[col[p]]] += wab * val[p];"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            745,
+            745
+          ],
+          "snippet": "for (int c : A.pos[a]) occ[c] += w;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            748,
+            748
+          ],
+          "snippet": "goA[i + 1] = (float)(cx.gapOpen * occ[i] * WB);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            758,
+            758
+          ],
+          "snippet": "geB[j + 1] = (float)(cx.gapExt * occ[j] * WA);"
+        }
+      ]
+    },
+    {
+      "id": "align",
+      "title": "Align profile columns",
+      "detail": "Use full-grid three-state global DP and traceback; affine gaps have free leading and trailing ends.",
+      "methods": [
+        "gap_model/gap_costs/affine_gap_penalty",
+        "gap_model/gap_costs/terminal_gap_discount",
+        "alignment_algorithm/dynamic_programming/global_dp"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            773,
+            774
+          ],
+          "snippet": "tb[j] = (uint8_t)((j == 1 ? 0 : 2) << 4);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            781,
+            782
+          ],
+          "snippet": "t[0] = (uint8_t)((i == 1 ? 0 : 1) << 2);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            798,
+            798
+          ],
+          "snippet": "Mc[j] = (sv > 0.f || freeMatch) ? bm + sv : NEG;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            800,
+            800
+          ],
+          "snippet": "const float o = (j == LB) ? 0.f : oA, e = (j == LB) ? 0.f : eA;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            801,
+            801
+          ],
+          "snippet": "float bx = Mp[j] - o;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            803,
+            803
+          ],
+          "snippet": "if (Xp[j] - e > bx) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            813,
+            813
+          ],
+          "snippet": "const float o2 = lastRow ? 0.f : goB[j], e2 = lastRow ? 0.f : geB[j];"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            832,
+            832
+          ],
+          "snippet": "float best = Mp[LB];"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            845,
+            860
+          ],
+          "snippet": "int i = LA, j = LB;"
+        }
+      ]
+    },
+    {
+      "id": "assemble",
+      "title": "Assemble merged profiles",
+      "detail": "Remap child columns at each tree join; after the last join, write aligned FASTA in input order.",
+      "methods": [
+        "assembly_strategy/guide_tree_guided/progressive_profile_merging"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1472,
+            1472
+          ],
+          "snippet": "nodeAln[node] = alignProfiles(cx, nodeAln[tree.left[node]], nodeAln[tree.right[node]]);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            883,
+            883
+          ],
+          "snippet": "for (size_t r = 0; r < p.size(); r++) p[r] = mapA[A.pos[a][r]];"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            888,
+            888
+          ],
+          "snippet": "for (size_t r = 0; r < p.size(); r++) p[r] = mapB[B.pos[b][r]];"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1499,
+            1499
+          ],
+          "snippet": "Aln cur = std::move(nodeAln[tree.root]);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1547,
+            1547
+          ],
+          "snippet": "writeAln(outPath, seqs, cur);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            1039,
+            1045
+          ],
+          "snippet": "for (size_t s = 0; s < seqs.size(); s++) {"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "prepare"
+    ],
+    [
+      "posterior"
+    ],
+    [
+      "distance"
+    ],
+    [
+      "flatten"
+    ],
+    [
+      "prune"
+    ],
+    [
+      "tree"
+    ],
+    [
+      "weights"
+    ],
+    [
+      "consistency"
+    ],
+    [
+      "gap_scale"
+    ],
+    [
+      "columns"
+    ],
+    [
+      "align"
+    ],
+    [
+      "assemble"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 7,
+      "last_row": 7,
+      "label": "2 passes if N≤250; 1 if N>250"
+    },
+    {
+      "first_row": 9,
+      "last_row": 11,
+      "label": "For each internal guide-tree node"
+    }
+  ],
+  "bypass": []
+}
